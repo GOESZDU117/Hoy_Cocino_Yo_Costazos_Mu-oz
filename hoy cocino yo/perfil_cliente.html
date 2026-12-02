@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Cuenta | ¡De Re Chupete!</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-container">
+      <div class="logo">
+        <h1>¡De Re Chupete!</h1>
+        <span>Panel de Usuario</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-utensils"></i> Volver al Menú</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn-login" onclick="cerrarSesion()" style="background-color:#e63946;">
+          <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- DATOS PERSONALES Y PERFIL -->
+    <div class="card" style="padding: 1.5rem; margin-bottom: 2rem;">
+      <h3 style="color: var(--jojo-pink-dark); margin-bottom: 1rem;">
+        <i class="fa-solid fa-user-gear"></i> Mis Datos Personales
+      </h3>
+      <form id="perfil-form" onsubmit="actualizarMiPerfil(event)">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+          <div class="form-group">
+            <label>Nombre:</label>
+            <input type="text" id="perf-nombre" required>
+          </div>
+          <div class="form-group">
+            <label>Apellido:</label>
+            <input type="text" id="perf-apellido" required>
+          </div>
+          <div class="form-group">
+            <label>DNI (No editable):</label>
+            <input type="text" id="perf-dni" disabled style="background-color:#f0f0f0;">
+          </div>
+          <div class="form-group">
+            <label>Correo Electrónico (No editable):</label>
+            <input type="email" id="perf-email" disabled style="background-color:#f0f0f0;">
+          </div>
+          <div class="form-group">
+            <label>Localidad:</label>
+            <input type="text" id="perf-localidad" required>
+          </div>
+          <div class="form-group">
+            <label>Teléfono de Contacto:</label>
+            <input type="text" id="perf-telefono" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-order" style="max-width: 250px;">Guardar Cambios</button>
+      </form>
+    </div>
+
+    <!-- HISTORIAL DE PEDIDOS Y COMPRAS REALIZADAS -->
+    <div class="card" style="padding: 1.5rem; margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;">
+        <h3 style="color: var(--jojo-text-dark);">
+          <i class="fa-solid fa-bag-shopping"></i> Historial de Compras y Pedidos
+        </h3>
+        <select id="filtro-pedidos-perfil" onchange="cargarHistorialUsuario()" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--jojo-border);">
+          <option value="">Todos mis pedidos</option>
+          <option value="20">Con Promoción 20% OFF</option>
+        </select>
+      </div>
+      <div id="historial-pedidos-usuario"></div>
+    </div>
+
+    <!-- ZONA DE ELIMINACIÓN DE CUENTA -->
+    <div class="card" style="padding: 1.5rem; border: 1px solid #e63946;">
+      <h4 style="color: #e63946; margin-bottom: 0.5rem;">
+        <i class="fa-solid fa-triangle-exclamation"></i> Eliminar Cuenta
+      </h4>
+      <p style="font-size: 0.85rem; color: #555; margin-bottom: 1rem;">
+        Si eliminas tu cuenta, se borrarán tus datos personales y tu historial de pedidos de forma permanente.
+      </p>
+      <button class="btn-login" onclick="borrarMiCuenta()" style="background-color: #e63946;">
+        Eliminar mi cuenta definitivamente
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const userRaw = localStorage.getItem('currentUser');
+      if (!userRaw) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      const user = JSON.parse(userRaw);
+      if (user.rol === 'admin') {
+        window.location.href = 'admin.html';
+        return;
+      }
+
+      document.getElementById('perf-nombre').value = user.nombre || '';
+      document.getElementById('perf-apellido').value = user.apellido || '';
+      document.getElementById('perf-dni').value = user.dni || '';
+      document.getElementById('perf-email').value = user.email || '';
+      document.getElementById('perf-localidad').value = user.localidad || '';
+      document.getElementById('perf-telefono').value = user.telefono || '';
+
+      cargarHistorialUsuario();
+    });
+
+    async function actualizarMiPerfil(e) {
+      e.preventDefault();
+      const payload = {
+        nombre: document.getElementById('perf-nombre').value,
+        apellido: document.getElementById('perf-apellido').value,
+        localidad: document.getElementById('perf-localidad').value,
+        telefono: document.getElementById('perf-telefono').value
+      };
+
+      const res = await fetch('api.php?action=update_mi_perfil', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        localStorage.setItem('currentUser', JSON.stringify(data.user));
+        alert('Tus datos personales fueron actualizados.');
+      } else {
+        alert(data.message);
+      }
+    }
+
+    async function cargarHistorialUsuario() {
+      const filtro = document.getElementById('filtro-pedidos-perfil').value;
+      const res = await fetch(`api_pedidos.php?action=get_mis_pedidos&filtro_desc=${filtro}`);
+      const data = await res.json();
+      const container = document.getElementById('historial-pedidos-usuario');
+
+      if (!data.data || data.data.length === 0) {
+        container.innerHTML = '<p style="color: #777; font-size: 0.9rem;">Aún no tienes compras registradas.</p>';
+        return;
+      }
+
+      let html = '';
+      data.data.forEach(p => {
+        const fecha = new Date(p.fecha_hora).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        html += `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem; border-bottom: 1px solid var(--jojo-border); flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong>ORDEN #${p.id_pedido}</strong> - <span style="color: var(--jojo-pink-dark); font-weight: bold;">${p.tipo_menu}</span>
+              <br><small style="color: #666;">Fecha: ${fecha} | Entrega en: ${p.referencia_ubicacion} | Pago: ${p.forma_pago}</small>
+            </div>
+            <div>
+              <strong style="font-size: 1rem;">$${p.monto_total.toLocaleString('es-AR')}</strong>
+              <span class="badge" style="margin-left: 10px; background-color: var(--jojo-turquoise-pastel); color: var(--jojo-text-dark);">${p.estado}</span>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    async function borrarMiCuenta() {
+      if (confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')) {
+        const res = await fetch('api.php?action=delete_cuenta', { method: 'POST' });
+        const data = await res.json();
+        if (data.status === 'success') {
+          alert('Cuenta eliminada.');
+          localStorage.removeItem('currentUser');
+          window.location.href = 'index.html';
+        } else {
+          alert(data.message);
+        }
+      }
+    }
+
+    async function cerrarSesion() {
+      await fetch('api.php?action=logout', { method: 'POST' });
+      localStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

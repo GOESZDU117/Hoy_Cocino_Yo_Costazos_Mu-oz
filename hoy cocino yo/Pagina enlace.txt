@@ -1,0 +1,15 @@
+link:
+http://localhost/hoy cocino yo/index.html
+
+http://localhost/phpmyadmin
+
+donde dejarlo :P:
+C:\xampp\htdocs\hoy cocino yo\
+
+
+
+admin:
+
+Correo Electrónico: admin@derechupete.com
+
+Contraseña: admin123
