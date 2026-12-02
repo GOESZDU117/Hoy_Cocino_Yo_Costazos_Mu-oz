@@ -28,7 +28,6 @@
 
   <main class="main-content">
 
-    <!-- DATOS PERSONALES Y PERFIL -->
     <div class="card" style="padding: 1.5rem; margin-bottom: 2rem;">
       <h3 style="color: var(--jojo-pink-dark); margin-bottom: 1rem;">
         <i class="fa-solid fa-user-gear"></i> Mis Datos Personales
@@ -36,12 +35,12 @@
       <form id="perfil-form" onsubmit="actualizarMiPerfil(event)">
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
           <div class="form-group">
-            <label>Nombre:</label>
-            <input type="text" id="perf-nombre" required>
+            <label>Nombre (solo letras):</label>
+            <input type="text" id="perf-nombre" required pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+" title="Solo se permiten letras">
           </div>
           <div class="form-group">
-            <label>Apellido:</label>
-            <input type="text" id="perf-apellido" required>
+            <label>Apellido (solo letras):</label>
+            <input type="text" id="perf-apellido" required pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+" title="Solo se permiten letras">
           </div>
           <div class="form-group">
             <label>DNI (No editable):</label>
@@ -64,7 +63,6 @@
       </form>
     </div>
 
-    <!-- HISTORIAL DE PEDIDOS Y COMPRAS REALIZADAS -->
     <div class="card" style="padding: 1.5rem; margin-bottom: 2rem;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;">
         <h3 style="color: var(--jojo-text-dark);">
@@ -78,7 +76,6 @@
       <div id="historial-pedidos-usuario"></div>
     </div>
 
-    <!-- ZONA DE ELIMINACIÓN DE CUENTA -->
     <div class="card" style="padding: 1.5rem; border: 1px solid #e63946;">
       <h4 style="color: #e63946; margin-bottom: 0.5rem;">
         <i class="fa-solid fa-triangle-exclamation"></i> Eliminar Cuenta
@@ -93,6 +90,7 @@
 
   </main>
 
+  <script src="app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const userRaw = localStorage.getItem('currentUser');
@@ -119,9 +117,16 @@
 
     async function actualizarMiPerfil(e) {
       e.preventDefault();
+      const nombre = document.getElementById('perf-nombre').value;
+      const apellido = document.getElementById('perf-apellido').value;
+
+      if (!validarFormularioCliente(nombre, apellido, '', '', false)) {
+        return;
+      }
+
       const payload = {
-        nombre: document.getElementById('perf-nombre').value,
-        apellido: document.getElementById('perf-apellido').value,
+        nombre: nombre,
+        apellido: apellido,
         localidad: document.getElementById('perf-localidad').value,
         telefono: document.getElementById('perf-telefono').value
       };

@@ -17,6 +17,24 @@ function checkAdmin() {
     }
 }
 
+function validarDatosUsuario($nombre, $apellido, $dni, $email, $validarDniYEmail = true) {
+    if (!preg_match("/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,50}$/", $nombre)) {
+        return "El nombre solo puede contener letras y espacios (sin números).";
+    }
+    if (!preg_match("/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,50}$/", $apellido)) {
+        return "El apellido solo puede contener letras y espacios (sin números).";
+    }
+    if ($validarDniYEmail) {
+        if (!preg_match("/^\d{7,8}$/", $dni)) {
+            return "El DNI debe tener exactamente 7 u 8 dígitos numéricos.";
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strpos($email, '@') === false || strpos($email, '.com') === false) {
+            return "El correo debe incluir '@' y '.com'.";
+        }
+    }
+    return null;
+}
+
 if ($method === 'GET') {
     if ($action === 'get_viandas') {
         $search = isset($_GET['search']) ? "%" . $_GET['search'] . "%" : "%";
@@ -37,7 +55,7 @@ if ($method === 'GET') {
 
     if ($action === 'get_clientes') {
         checkAdmin();
-        $result = $conn->query("SELECT id_cliente, nombre, apellido, dni, email, rol, localidad, telefono FROM CLIENTE ORDER BY id_cliente DESC");
+        $result = $conn->query("SELECT id_cliente, nombre, apellido, dni, email, rol, localidad, telefono FROM CLIENTE WHERE rol != 'admin' ORDER BY id_cliente DESC");
         $clientes = [];
         while ($row = $result->fetch_assoc()) {
             $clientes[] = $row;
@@ -99,12 +117,19 @@ if ($method === 'POST') {
     }
 
     if ($action === 'register') {
-        $nombre = $input['nombre'];
-        $apellido = $input['apellido'];
-        $dni = $input['dni'];
-        $email = $input['email'];
-        $localidad = $input['localidad'];
-        $telefono = $input['telefono'];
+        $nombre = trim($input['nombre']);
+        $apellido = trim($input['apellido']);
+        $dni = trim($input['dni']);
+        $email = trim($input['email']);
+        $localidad = trim($input['localidad']);
+        $telefono = trim($input['telefono']);
+
+        $errorVal = validarDatosUsuario($nombre, $apellido, $dni, $email, true);
+        if ($errorVal) {
+            echo json_encode(["status" => "error", "message" => $errorVal]);
+            exit;
+        }
+
         $hash_pass = password_hash($input['password'], PASSWORD_DEFAULT);
 
         $stmt = $conn->prepare("INSERT INTO CLIENTE (nombre, apellido, dni, email, password, rol, localidad, telefono, es_socio) VALUES (?, ?, ?, ?, ?, 'cliente', ?, ?, TRUE)");
@@ -131,6 +156,12 @@ if ($method === 'POST') {
         $localidad = trim($input['localidad']);
         $telefono = trim($input['telefono']);
 
+        $errorVal = validarDatosUsuario($nombre, $apellido, "", "", false);
+        if ($errorVal) {
+            echo json_encode(["status" => "error", "message" => $errorVal]);
+            exit;
+        }
+
         $stmt = $conn->prepare("UPDATE CLIENTE SET nombre=?, apellido=?, localidad=?, telefono=? WHERE id_cliente=?");
         $stmt->bind_param("ssssi", $nombre, $apellido, $localidad, $telefono, $id_cliente);
 
@@ -152,7 +183,7 @@ if ($method === 'POST') {
             exit;
         }
         $id_cliente = $_SESSION['user']['id_cliente'];
-        $stmt = $conn->prepare("DELETE FROM CLIENTE WHERE id_cliente = ?");
+        $stmt = $conn->prepare("DELETE FROM CLIENTE WHERE id_cliente = ? AND rol != 'admin'");
         $stmt->bind_param("i", $id_cliente);
         if ($stmt->execute()) {
             session_destroy();
@@ -163,18 +194,9 @@ if ($method === 'POST') {
         exit;
     }
 
-    if ($action === 'save_cliente') {
-        checkAdmin();
-        $stmt = $conn->prepare("UPDATE CLIENTE SET nombre=?, apellido=?, dni=?, email=?, localidad=?, telefono=?, rol=? WHERE id_cliente=?");
-        $stmt->bind_param("sssssssi", $input['nombre'], $input['apellido'], $input['dni'], $input['email'], $input['localidad'], $input['telefono'], $input['rol'], $input['id_cliente']);
-        $stmt->execute();
-        echo json_encode(["status" => "success"]);
-        exit;
-    }
-
     if ($action === 'delete_cliente') {
         checkAdmin();
-        $stmt = $conn->prepare("DELETE FROM CLIENTE WHERE id_cliente = ?");
+        $stmt = $conn->prepare("DELETE FROM CLIENTE WHERE id_cliente = ? AND rol != 'admin'");
         $stmt->bind_param("i", $input['id_cliente']);
         $stmt->execute();
         echo json_encode(["status" => "success"]);

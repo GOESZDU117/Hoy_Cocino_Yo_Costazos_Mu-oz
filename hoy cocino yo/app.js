@@ -5,6 +5,31 @@ let productosGlobal = [];
 let currentCalMonth = new Date().getMonth() + 1;
 let currentCalYear = new Date().getFullYear();
 
+function validarFormularioCliente(nombre, apellido, dni, email, validarCompleto = true) {
+  const regexSoloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,50}$/;
+  const regexDni = /^\d{7,8}$/;
+
+  if (!regexSoloLetras.test(nombre.trim())) {
+    alert('Error: El nombre no puede contener números ni símbolos.');
+    return false;
+  }
+  if (!regexSoloLetras.test(apellido.trim())) {
+    alert('Error: El apellido no puede contener números ni símbolos.');
+    return false;
+  }
+  if (validarCompleto) {
+    if (!regexDni.test(dni.trim())) {
+      alert('Error: El DNI debe tener entre 7 y 8 dígitos numéricos.');
+      return false;
+    }
+    if (!email.includes('@') || !email.includes('.com')) {
+      alert('Error: El correo electrónico debe contener "@" y ".com".');
+      return false;
+    }
+  }
+  return true;
+}
+
 async function cargarViandas(busqueda = '') {
   try {
     const res = await fetch(`${API_URL}?action=get_viandas&search=${encodeURIComponent(busqueda)}`);

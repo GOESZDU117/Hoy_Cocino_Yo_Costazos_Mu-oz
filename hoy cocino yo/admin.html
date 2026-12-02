@@ -23,7 +23,6 @@
 
   <main class="main-content">
     
-    <!-- PROGRAMAR MENÚ EN CALENDARIO -->
     <div class="card no-print" style="padding: 1.5rem; margin-bottom: 2rem;">
       <h3 style="color: var(--jojo-text-dark); margin-bottom: 1rem;">
         <i class="fa-solid fa-calendar-plus"></i> Programar Menú en Calendario
@@ -47,7 +46,6 @@
       </form>
     </div>
 
-    <!-- ABM PRODUCTOS -->
     <div class="card no-print" style="padding: 1.5rem; margin-bottom: 2rem;">
       <h3><i class="fa-solid fa-list-check"></i> ABM 1: Inventario y Productos</h3>
       <div class="form-group" style="margin-top:10px;">
@@ -71,8 +69,8 @@
               <option value="Entrada">Entrada</option>
             </select>
           </div>
-          <div class="form-group"><label>Precio ($):</label><input type="number" id="admin-price" required step="0.01"></div>
-          <div class="form-group"><label>Stock:</label><input type="number" id="admin-stock" required value="10"></div>
+          <div class="form-group"><label>Precio ($):</label><input type="number" id="admin-price" required step="0.01" min="1"></div>
+          <div class="form-group"><label>Stock:</label><input type="number" id="admin-stock" required value="10" min="0"></div>
         </div>
         <div class="form-group"><label>Descripción:</label><textarea id="admin-description" rows="2" style="width:100%; padding:0.6rem; border:1px solid var(--jojo-border); border-radius:10px;"></textarea></div>
         <div class="form-group"><label>URL Imagen:</label><input type="url" id="admin-img" required value="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"></div>
@@ -86,46 +84,21 @@
       </form>
     </div>
 
-    <!-- ABM COMPLETO DE CLIENTES -->
     <div class="card no-print" style="padding: 1.5rem; margin-bottom: 2rem;">
-      <h3><i class="fa-solid fa-users"></i> ABM 2: Gestión de Clientes y Usuarios</h3>
+      <h3><i class="fa-solid fa-users"></i> ABM 2: Padrón de Clientes Registrados</h3>
+      <p style="font-size: 0.85rem; color: #666; margin-top: 4px;">Listado de clientes activos. Por seguridad, la cuenta administradora está protegida y oculta.</p>
       <div id="clientes-list-admin" style="margin-top: 1rem;"></div>
-
-      <hr style="margin:1.5rem 0; border:none; border-top:1px dashed var(--jojo-border);">
-
-      <h4 id="cliente-form-title"><i class="fa-solid fa-user-pen"></i> Editar Cliente</h4>
-      <form id="cliente-form" onsubmit="guardarClienteForm(event)" style="margin-top: 1rem;">
-        <input type="hidden" id="cli-id" value="0">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
-          <div class="form-group"><label>Nombre:</label><input type="text" id="cli-nombre" required></div>
-          <div class="form-group"><label>Apellido:</label><input type="text" id="cli-apellido" required></div>
-          <div class="form-group"><label>DNI:</label><input type="text" id="cli-dni" required></div>
-          <div class="form-group"><label>Email:</label><input type="email" id="cli-email" required></div>
-          <div class="form-group"><label>Teléfono:</label><input type="text" id="cli-telefono" required></div>
-          <div class="form-group">
-            <label>Rol:</label>
-            <select id="cli-rol" style="width:100%; padding:0.6rem; border:1px solid var(--jojo-border); border-radius:10px;">
-              <option value="cliente">Cliente</option>
-              <option value="admin">Administrador</option>
-            </select>
-          </div>
-        </div>
-        <div style="display: flex; gap: 10px; margin-top:10px;">
-          <button type="submit" class="btn-order">Guardar Cambios Cliente</button>
-          <button type="button" class="btn-admin" onclick="limpiarFormCliente()">Cancelar</button>
-        </div>
-      </form>
     </div>
 
-    <!-- TENDEDERO DE PEDIDOS -->
     <div class="card" style="padding: 1.5rem;">
-      <h3><i class="fa-solid fa-receipt"></i> Pedidos Recibidos y Control de Entregas</h3>
+      <h3><i class="fa-solid fa-receipt"></i> Reportes de Ventas y Control de Entregas</h3>
       
       <div class="date-filter-box no-print">
         <div class="form-group" style="margin: 0;"><label>Desde:</label><input type="date" id="filter-desde"></div>
         <div class="form-group" style="margin: 0;"><label>Hasta:</label><input type="date" id="filter-hasta"></div>
-        <button class="btn-admin" onclick="consultarPedidosPeriodo()"><i class="fa-solid fa-filter"></i> Filtrar</button>
-        <button class="btn-order" onclick="exportarInforme()" style="width: auto; background-color: var(--jojo-pink-dark); color: #fff;"><i class="fa-solid fa-file-pdf"></i> Exportar</button>
+        <button class="btn-admin" onclick="consultarPedidosPeriodo()"><i class="fa-solid fa-filter"></i> Filtrar Fechas</button>
+        <button class="btn-cal-toggle" onclick="filtrarTodoHistorial()"><i class="fa-solid fa-calendar"></i> Ver Todo</button>
+        <button class="btn-order" onclick="exportarInforme()" style="width: auto; background-color: var(--jojo-pink-dark); color: #fff;"><i class="fa-solid fa-file-pdf"></i> Imprimir / Exportar Reporte</button>
       </div>
 
       <div class="summary-cards-container">
@@ -133,9 +106,27 @@
         <div class="summary-card"><span>Total Recaudado</span><strong id="stat-total-recaudado">$0</strong></div>
       </div>
 
-      <div class="ticket-rack-container">
+      <div class="ticket-rack-container no-print" style="margin-bottom: 1.5rem;">
         <div class="ticket-wire"></div>
         <div id="tickets-rack" class="tickets-rack"></div>
+      </div>
+
+      <h4 style="margin-bottom: 0.8rem; color: var(--jojo-text-dark);"><i class="fa-solid fa-table"></i> Detalle Contable del Período</h4>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+          <thead>
+            <tr style="background-color: var(--jojo-bg); border-bottom: 2px solid var(--jojo-border);">
+              <th style="padding: 8px;">Orden</th>
+              <th style="padding: 8px;">Fecha y Hora</th>
+              <th style="padding: 8px;">Cliente</th>
+              <th style="padding: 8px;">Detalle / Promoción</th>
+              <th style="padding: 8px;">Pago</th>
+              <th style="padding: 8px;">Estado</th>
+              <th style="padding: 8px; text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-reporte-body"></tbody>
+        </table>
       </div>
     </div>
 
@@ -143,11 +134,16 @@
 
   <script src="app.js"></script>
   <script>
-    let clientesGlobal = [];
-
     document.addEventListener('DOMContentLoaded', async () => {
+      const userRaw = localStorage.getItem('currentUser');
+      if (!userRaw || JSON.parse(userRaw).rol !== 'admin') {
+        window.location.href = 'index.html';
+        return;
+      }
+
       const hoy = new Date().toISOString().split('T')[0];
-      document.getElementById('filter-desde').value = hoy;
+      const primerDiaMes = hoy.slice(0, 8) + '01';
+      document.getElementById('filter-desde').value = primerDiaMes;
       document.getElementById('filter-hasta').value = hoy;
       document.getElementById('cal-fecha').value = hoy;
 
@@ -233,20 +229,23 @@
       const res = await fetch('api.php?action=get_clientes');
       const data = await res.json();
       const container = document.getElementById('clientes-list-admin');
-      if (!data.data) return;
-      clientesGlobal = data.data;
+      if (!data.data || data.data.length === 0) {
+        container.innerHTML = '<p style="color: #777; font-size: 0.9rem;">No hay clientes registrados aún.</p>';
+        return;
+      }
 
       let html = '';
       data.data.forEach(c => {
         html += `
           <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.8rem; border-bottom: 1px solid var(--jojo-border); background: #fff; margin-bottom: 0.5rem; border-radius: 10px;">
             <div>
-              <strong>${c.nombre} ${c.apellido}</strong> (${c.rol.toUpperCase()}) - DNI: ${c.dni}
-              <br><small>Email: ${c.email} | Tel: ${c.telefono}</small>
+              <strong>${c.nombre} ${c.apellido}</strong> - DNI: ${c.dni}
+              <br><small>Email: ${c.email} | Tel: ${c.telefono} | Localidad: ${c.localidad || '-'}</small>
             </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn-admin" onclick="cargarClienteEnForm(${c.id_cliente})"><i class="fa-solid fa-pen"></i> Editar</button>
-              <button class="btn-login" style="background-color:#e63946;" onclick="eliminarClienteAdmin(${c.id_cliente})"><i class="fa-solid fa-trash"></i></button>
+            <div>
+              <button class="btn-login" style="background-color:#e63946;" onclick="eliminarClienteAdmin(${c.id_cliente})">
+                <i class="fa-solid fa-trash"></i> Eliminar
+              </button>
             </div>
           </div>
         `;
@@ -254,52 +253,8 @@
       container.innerHTML = html;
     }
 
-    function cargarClienteEnForm(id) {
-      const c = clientesGlobal.find(item => item.id_cliente === id);
-      if (!c) return;
-      document.getElementById('cli-id').value = c.id_cliente;
-      document.getElementById('cli-nombre').value = c.nombre;
-      document.getElementById('cli-apellido').value = c.apellido;
-      document.getElementById('cli-dni').value = c.dni;
-      document.getElementById('cli-email').value = c.email;
-      document.getElementById('cli-telefono').value = c.telefono;
-      document.getElementById('cli-rol').value = c.rol;
-    }
-
-    function limpiarFormCliente() {
-      document.getElementById('cli-id').value = 0;
-      document.getElementById('cliente-form').reset();
-    }
-
-    async function guardarClienteForm(e) {
-      e.preventDefault();
-      const payload = {
-        id_cliente: parseInt(document.getElementById('cli-id').value),
-        nombre: document.getElementById('cli-nombre').value,
-        apellido: document.getElementById('cli-apellido').value,
-        dni: document.getElementById('cli-dni').value,
-        email: document.getElementById('cli-email').value,
-        telefono: document.getElementById('cli-telefono').value,
-        rol: document.getElementById('cli-rol').value
-      };
-
-      const res = await fetch('api.php?action=save_cliente', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data.status === 'success') {
-        alert('Cliente actualizado.');
-        limpiarFormCliente();
-        cargarListaClientesAdmin();
-      } else {
-        alert(data.message);
-      }
-    }
-
     async function eliminarClienteAdmin(id) {
-      if (confirm('¿Desea eliminar este cliente?')) {
+      if (confirm('¿Desea eliminar este cliente permanentemente?')) {
         const res = await fetch('api.php?action=delete_cliente', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -343,6 +298,12 @@
       if(data.status === 'success') alert('¡Programado en el calendario!');
     }
 
+    function filtrarTodoHistorial() {
+      document.getElementById('filter-desde').value = '2020-01-01';
+      document.getElementById('filter-hasta').value = new Date().toISOString().split('T')[0];
+      consultarPedidosPeriodo();
+    }
+
     async function consultarPedidosPeriodo() {
       const desde = document.getElementById('filter-desde').value;
       const hasta = document.getElementById('filter-hasta').value;
@@ -353,16 +314,22 @@
       document.getElementById('stat-total-recaudado').textContent = '$' + reporte.resumen.total_recaudado.toLocaleString('es-AR');
 
       const rack = document.getElementById('tickets-rack');
+      const tbody = document.getElementById('tabla-reporte-body');
+
       if (reporte.data.length === 0) {
-        rack.innerHTML = '<p style="color: #ffffff; padding: 2rem;">Sin pedidos registrados.</p>';
+        rack.innerHTML = '<p style="color: #ffffff; padding: 2rem;">Sin pedidos registrados en este período.</p>';
+        tbody.innerHTML = '<tr><td colspan="7" style="padding: 1rem; text-align: center; color: #777;">Sin registros en las fechas seleccionadas.</td></tr>';
         return;
       }
 
-      let html = '';
+      let htmlTickets = '';
+      let htmlTabla = '';
+
       reporte.data.forEach(p => {
         const esEntregado = p.estado.toLowerCase() === 'entregado';
+        const fechaFormateada = new Date(p.fecha_hora).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         
-        html += `
+        htmlTickets += `
           <div class="papas-ticket" style="width:230px; min-width:230px;">
             <div class="ticket-clip"></div>
             <div class="ticket-header">
@@ -388,8 +355,22 @@
             </div>
           </div>
         `;
+
+        htmlTabla += `
+          <tr style="border-bottom: 1px solid var(--jojo-border);">
+            <td style="padding: 8px; font-weight: bold;">#${p.id_pedido}</td>
+            <td style="padding: 8px;">${fechaFormateada}</td>
+            <td style="padding: 8px;">${p.cliente_nombre} ${p.cliente_apellido}</td>
+            <td style="padding: 8px;">${p.tipo_menu}</td>
+            <td style="padding: 8px;">${p.forma_pago}</td>
+            <td style="padding: 8px;">${p.estado}</td>
+            <td style="padding: 8px; text-align: right; font-weight: bold;">$${p.monto_total.toLocaleString('es-AR')}</td>
+          </tr>
+        `;
       });
-      rack.innerHTML = html;
+
+      rack.innerHTML = htmlTickets;
+      tbody.innerHTML = htmlTabla;
     }
   </script>
 </body>
